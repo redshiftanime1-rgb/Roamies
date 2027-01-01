@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roamies</title>
+<meta name="description" content="An AI buddy for Android, Windows, macOS and Linux — interactive companion, settings panel, and setup guide.">
+<meta property="og:title" content="Roamies">
+<meta property="og:description" content="An AI buddy for Android, Windows, macOS and Linux — interactive companion, settings panel, and setup guide.">
+<meta name="theme-color" content="#051214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roamies">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/showcase/onboarding/onboarding.css">
+<style>
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(640px 480px at 50% 42%, rgba(40, 170, 150, 0.14), transparent 70%),
+      radial-gradient(circle at 50% 50%, rgba(80, 210, 190, 0.08) 0.9px, transparent 1.3px) 0 0 / 8px 8px,
+      var(--bg);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px calc(14px + env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--line);
+    background: rgba(7, 26, 28, 0.94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 700 18px/1 var(--display);
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .brand svg {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .nav-tab,
+  .install-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    font: 500 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 8px 11px;
+    border-radius: 4px;
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease), background 140ms var(--ease);
+  }
+  .nav-tab:hover,
+  .install-btn:hover {
+    color: var(--ink);
+    border-color: var(--line-hi);
+  }
+  .nav-tab[aria-pressed="true"] {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .install-btn {
+    border-color: var(--line-hi);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .install-btn[hidden] {
+    display: none;
+  }
+  .workspace {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .stage-view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+  .stage-view[hidden] {
+    display: none;
+  }
+  .panel-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 16px calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  }
+  .panel-wrap[hidden] {
+    display: none;
+  }
+  .panel-frame {
+    width: min(860px, 100%);
+    height: min(640px, 100%);
+    border: 0;
+    background: transparent;
+  }
+  .guide-frame {
+    width: min(920px, 100%);
+    height: min(660px, 100%);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+  }
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    padding: 8px 10px;
+    background: rgba(7, 26, 28, 0.94);
+    border: 1px solid var(--line-hi);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .dock[hidden] {
+    display: none;
+  }
+  .dock select,
+  .dock button {
+    font: 500 12px/1 var(--mono);
+    color: var(--ink);
+    background: #0b2427;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 9px 11px;
+    min-height: 36px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+  }
+  .dock select:hover,
+  .dock button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .dock button.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .dock button.primary:hover {
+    background: var(--accent-hi);
+    color: var(--accent-ink);
+  }
+  .offline-banner {
+    position: fixed;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #2b1d0c;
+    border: 1px solid #d4963b;
+    color: #ffd9a0;
+    font: 500 11px/1.2 var(--mono);
+    white-space: nowrap;
+  }
+  .offline-banner[hidden] {
+    display: none;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 10, 11, 0.72);
+  }
+  .modal-backdrop[hidden] {
+    display: none;
+  }
+  .modal-card {
+    width: min(360px, 100%);
+    padding: 18px;
+    background: var(--panel);
+    border: 1px solid var(--line-hi);
+    border-radius: 10px;
+    color: var(--ink);
+    font: 400 12px/1.55 var(--mono);
+  }
+  .modal-card h2 {
+    margin: 0 0 8px;
+    font: 700 18px/1.2 var(--display);
+    color: var(--accent);
+  }
+  .modal-card p {
+    margin: 0 0 14px;
+    color: var(--ink-2);
+  }
+  .modal-card button {
+    font: 500 12px/1 var(--mono);
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 0;
+    border-radius: 4px;
+    padding: 9px 14px;
+    cursor: pointer;
+  }
+
+  /* Responsive Android phone & small-screen tablet layout */
+  @media (max-width: 640px) {
+    .brand span {
+      font-size: 16px;
+    }
+    .nav-tab,
+    .install-btn {
+      font-size: 11px;
+      padding: 7px 9px;
+    }
+    .panel-wrap {
+      padding: 8px calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+    }
+    .panel-frame,
+    .guide-frame {
+      width: 100%;
+      height: 100%;
+    }
+    .dock {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: flex-start;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      width: calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .dock::-webkit-scrollbar {
+      display: none;
+    }
+    .dock select,
+    .dock button {
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 8px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><rect x="30" y="3" width="2" height="2"/><rect x="27" y="6" width="2" height="2"/><rect x="30" y="6" width="2" height="2"/><rect x="33" y="6" width="2" height="2"/><rect x="30" y="9" width="2" height="2"/><rect x="6" y="12" width="2" height="2"/><rect x="9" y="12" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/><rect x="15" y="12" width="2" height="2"/><rect x="3" y="15" width="2" height="2"/><rect x="6" y="15" width="2" height="2"/><rect x="9" y="15" width="2" height="2"/><rect x="12" y="15" width="2" height="2"/><rect x="15" y="15" width="2" height="2"/><rect x="18" y="15" width="2" height="2"/><rect x="0" y="18" width="2" height="2"/><rect x="3" y="18" width="2" height="2"/><rect x="9" y="18" width="2" height="2"/><rect x="12" y="18" width="2" height="2"/><rect x="18" y="18" width="2" height="2"/><rect x="21" y="18" width="2" height="2"/><rect x="0" y="21" width="2" height="2"/><rect x="3" y="21" width="2" height="2"/><rect x="9" y="21" width="2" height="2"/><rect x="12" y="21" width="2" height="2"/><rect x="18" y="21" width="2" height="2"/><rect x="21" y="21" width="2" height="2"/><rect x="0" y="24" width="2" height="2"/><rect x="3" y="24" width="2" height="2"/><rect x="6" y="24" width="2" height="2"/><rect x="9" y="24" width="2" height="2"/><rect x="12" y="24" width="2" height="2"/><rect x="15" y="24" width="2" height="2"/><rect x="18" y="24" width="2" height="2"/><rect x="21" y="24" width="2" height="2"/><rect x="3" y="27" width="2" height="2"/><rect x="6" y="27" width="2" height="2"/><rect x="9" y="27" width="2" height="2"/><rect x="12" y="27" width="2" height="2"/><rect x="15" y="27" width="2" height="2"/><rect x="18" y="27" width="2" height="2"/><rect x="6" y="30" width="2" height="2"/><rect x="9" y="30" width="2" height="2"/><rect x="12" y="30" width="2" height="2"/><rect x="15" y="30" width="2" height="2"/></svg>
+      <span>Roamies</span>
+    </div>
+    <div class="top-actions">
+      <nav class="nav-tabs" aria-label="Views">
+        <button class="nav-tab" type="button" data-view="desktop" aria-pressed="true">Buddy</button>
+        <button class="nav-tab" type="button" data-view="panel" aria-pressed="false">Panel</button>
+        <button class="nav-tab" type="button" data-view="guide" aria-pressed="false">Setup</button>
+      </nav>
+      <button id="install-btn" class="install-btn" type="button" hidden>Install</button>
+    </div>
+  </header>
+
+  <div id="offline-banner" class="offline-banner" role="status" hidden>Offline — using cached files</div>
+
+  <main class="workspace">
+    <iframe
+      id="frame-desktop"
+      class="stage-view"
+      src="/showcase/desktop.html?host=web&only=sidekick"
+      title="Roamies interactive companion"
+    ></iframe>
+
+    <div id="wrap-panel" class="panel-wrap" hidden>
+      <iframe
+        id="frame-panel"
+        class="panel-frame"
+        src="/showcase/panel/index.html"
+        title="Roamies settings panel"
+      ></iframe>
+    </div>
+
+    <div id="wrap-guide" class="panel-wrap" hidden>
+      <iframe
+        id="frame-guide"
+        class="guide-frame"
+        src="/showcase/onboarding/index.html"
+        title="Roamies setup guide"
+      ></iframe>
+    </div>
+  </main>
+
+  <div id="desktop-dock" class="dock" aria-label="Companion controls">
+    <select id="look-select" aria-label="Look">
+      <option value="classic">Roamie</option>
+      <option value="jarvis">JARVIS</option>
+      <option value="glayos">GlayOS</option>
+      <option value="ultren">Ultren</option>
+      <option value="anime">Anime Girl</option>
+      <option value="sarah">Sarah</option>
+      <option value="adrian">Adrian</option>
+      <option value="rita">Rita X</option>
+    </select>
+    <select id="size-select" aria-label="Size">
+      <option value="default">Default</option>
+      <option value="small">Small</option>
+      <option value="cursor">Cursor</option>
+    </select>
+    <button type="button" id="btn-wave">Wave</button>
+    <button type="button" id="btn-hype">Hype</button>
+    <button type="button" id="btn-say">Say hi</button>
+    <button type="button" id="btn-card">Card</button>
+    <button type="button" id="btn-capsule" aria-pressed="false">Capsule</button>
+    <button type="button" id="btn-ask" class="primary">Ask</button>
+  </div>
+
+  <div id="ios-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="ios-title">
+      <h2 id="ios-title">Install Roamies</h2>
+      <p>Open your browser menu, then tap <strong>Share</strong> and choose <strong>Add to Home Screen</strong>.</p>
+      <button type="button" id="ios-close">Close</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var desktopFrame = document.getElementById('frame-desktop');
+      var panelFrame = document.getElementById('frame-panel');
+      var wrapPanel = document.getElementById('wrap-panel');
+      var wrapGuide = document.getElementById('wrap-guide');
+      var dock = document.getElementById('desktop-dock');
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.nav-tab'));
+      var capsuleOn = false;
+
+      function postDesktop(payload) {
+        var msg = { target: 'roamies-desktop' };
+        for (var k in payload) {
+          if (Object.prototype.hasOwnProperty.call(payload, k)) msg[k] = payload[k];
+        }
+        if (desktopFrame.contentWindow) {
+          desktopFrame.contentWindow.postMessage(msg, '*');
+        }
+      }
+
+      function setView(view) {
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].setAttribute('aria-pressed', String(tabs[i].getAttribute('data-view') === view));
+        }
+        desktopFrame.hidden = view !== 'desktop';
+        dock.hidden = view !== 'desktop';
+        wrapPanel.hidden = view !== 'panel';
+        wrapGuide.hidden = view !== 'guide';
+        if (view === 'panel' && panelFrame.contentWindow && panelFrame.contentWindow.__panelOpen) {
+          panelFrame.contentWindow.__panelOpen();
+        }
+      }
+
+      for (var i = 0; i < tabs.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            setView(btn.getAttribute('data-view'));
+          });
+        })(tabs[i]);
+      }
+
+      document.getElementById('look-select').addEventListener('change', function (e) {
+        postDesktop({ kind: 'host', msg: { kind: 'look', look: e.target.value } });
+      });
+
+      document.getElementById('size-select').addEventListener('change', function (e) {
+        postDesktop({ kind: 'host', msg: { kind: 'size', size: e.target.value } });
+      });
+
+      document.getElementById('btn-wave').addEventListener('click', function () {
+        postDesktop({ kind: 'act', action: 'wave' });
+      });
+
+      document.getElementById('btn-hype').addEventListener('click', function () {
+        postDesktop({ kind: 'act', action: 'hype' });
+      });
+
+      document.getElementById('btn-say').addEventListener('click', function () {
+        postDesktop({ kind: 'host', msg: { kind: 'say', text: 'Hi! Drag me around or try switching my look.', mood: 'happy' } });
+      });
+
+      document.getElementById('btn-card').addEventListener('click', function () {
+        postDesktop({ kind: 'demo_card' });
+      });
+
+      document.getElementById('btn-capsule').addEventListener('click', function (e) {
+        capsuleOn = !capsuleOn;
+        var btn = e.currentTarget;
+        btn.setAttribute('aria-pressed', String(capsuleOn));
+        btn.textContent = capsuleOn ? 'By cursor' : 'Capsule';
+        postDesktop({ kind: 'host', msg: { kind: 'notch', on: capsuleOn, style: 'drop' } });
+        if (capsuleOn) postDesktop({ kind: 'host', msg: { kind: 'greet' } });
+        else postDesktop({ kind: 'host', msg: { kind: 'summon', show: true } });
+      });
+
+      document.getElementById('btn-ask').addEventListener('click', function () {
+        desktopFrame.focus();
+        postDesktop({ kind: 'host', msg: { kind: 'ask', id: 'web-ask-' + Date.now(), prompt: 'Ask Roamie anything…', bar: true } });
+      });
+
+      // PWA install button (Android Chrome/Edge/Samsung Internet, Windows Edge/Chrome, iOS Safari fallback)
+      var installBtn = document.getElementById('install-btn');
+      var iosModal = document.getElementById('ios-modal');
+      var iosClose = document.getElementById('ios-close');
+      var deferredPrompt = null;
+      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      var isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+
+      if (!isStandalone && isIOS) {
+        installBtn.hidden = false;
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone) installBtn.hidden = false;
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        isStandalone = true;
+        installBtn.hidden = true;
+      });
+
+      installBtn.addEventListener('click', function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function (res) {
+            if (res && res.outcome === 'accepted') {
+              installBtn.hidden = true;
+            }
+            deferredPrompt = null;
+          });
+        } else if (isIOS) {
+          iosModal.hidden = false;
+        }
+      });
+
+      iosClose.addEventListener('click', function () {
+        iosModal.hidden = true;
+      });
+
+      // Offline connectivity banner
+      var offlineBanner = document.getElementById('offline-banner');
+      function updateOnline() {
+        offlineBanner.hidden = navigator.onLine !== false;
+      }
+      window.addEventListener('online', updateOnline);
+      window.addEventListener('offline', updateOnline);
+      updateOnline();
+
+      // Service worker registration for offline support on Android & Windows
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
